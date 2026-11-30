@@ -15,7 +15,7 @@ Nisaba implements an event-driven workflow that:
 5. **Publishes** a Kafka event only for a new dataset (identified by codespace + creation date)
 6. **Serves** the latest import date per codespace over a public REST API, fed by a reader of the event topic
 
-Apache Camel was removed in November 2026. There is no leader election any more: both pods consume the subscription.
+Apache Camel was removed in November 2026. There is no leader election any more: both pods consume the subscription. The method shared with the other RoR migrations, including nisaba's GCS idempotent repository, is in the RFC [entur/ror-tasks#48](https://github.com/entur/ror-tasks/issues/48) (Entur internal).
 
 ## Technology Stack
 
@@ -116,7 +116,7 @@ Key properties:
 - `nisaba.idempotent.gcs.bucket`, `nisaba.idempotent.stale-after`: the idempotent repository
 - `spring.kafka.*`: brokers, SASL and schema registry, shared by every Kafka client
 - `nisaba.redelivery.*`: local retry schedule; `nisaba.shutdown.drain.timeout.seconds`: shutdown drain
-- `spring.cloud.gcp.pubsub.subscriber.*`: one message at a time, ack-deadline extension (must not be left at the spring-cloud-gcp default of 0)
+- `spring.cloud.gcp.pubsub.subscriber.*`: one message at a time, ack-deadline extension up to 3600 s (spring-cloud-gcp 8.3.1 leaves it unset by default, so gax's 60 minutes would apply anyway; it does not default to 0)
 - `entur.pubsub.subscriber.autocreate=false`: destinations are terraformed
 
 ## Deployment
@@ -150,7 +150,6 @@ Tests: plain unit tests, embedded-Kafka (KRaft) tests for the Kafka classes, Spr
 - **[Marduk](https://github.com/entur/marduk)**: Publishes NeTEx export events
 - **[Chouette](https://github.com/entur/chouette)**: Initial dataset import and creation date generation
 - **[Uttu](https://github.com/entur/uttu)**: FlexibleLines management with creation date generation
-- **[antu](https://github.com/entur/antu)**: its `docs/` hold the Camel-removal lessons this project followed
 
 ## Monitoring and Observability
 
