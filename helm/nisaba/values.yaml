@@ -8,6 +8,25 @@ common:
     externalPort: 8080
     internalPort: 8080
   container:
+    env:
+      # JVM flags. The java launcher reads JDK_JAVA_OPTIONS and logs it once at start ("Picked up ...").
+      # The value is in the pod spec, so a change rolls the pods and needs no new image.
+      - name: JDK_JAVA_OPTIONS
+        value: >-
+          -server
+          -Xmx5000m
+          -Xss512k
+          -XX:+IgnoreUnrecognizedVMOptions
+          --enable-native-access=ALL-UNNAMED
+          --sun-misc-unsafe-memory-access=allow
+          -XX:+UseParallelGC
+          -XX:GCTimeRatio=4
+          -XX:AdaptiveSizePolicyWeight=90
+          -XX:MinHeapFreeRatio=20
+          -XX:MaxHeapFreeRatio=40
+          -XX:ActiveProcessorCount=2
+          -Dspring.config.location=/etc/application-config/application.properties
+          -Dfile.encoding=UTF-8
     labels: {customLogRetention: enabled}
     forceReplicas: 2
     # 10 s PubSub subscriber close + 45 s drain of the notification in flight + 2 x 5 s Kafka client closes
@@ -16,7 +35,6 @@ common:
     cpu: 2
     memory: 7000
     memoryLimit: 8000
-    env: []
     probes:
       liveness:
         path: /actuator/health/liveness
