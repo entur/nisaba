@@ -16,9 +16,6 @@ common:
           -server
           -Xmx5000m
           -Xss512k
-          -XX:+IgnoreUnrecognizedVMOptions
-          --enable-native-access=ALL-UNNAMED
-          --sun-misc-unsafe-memory-access=allow
           -XX:+UseParallelGC
           -XX:GCTimeRatio=4
           -XX:AdaptiveSizePolicyWeight=90
